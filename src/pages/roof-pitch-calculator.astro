@@ -1,0 +1,206 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://fieldformtemplates.com';
+const title = 'Roof Pitch Calculator — Angle, Multiplier and Rafter Length';
+const description = 'Free roof pitch calculator: enter rise and run to get pitch (x/12), angle in degrees, slope percentage, pitch multiplier and rafter length. Includes a pitch conversion table.';
+const canonical = `${siteUrl}/roof-pitch-calculator/`;
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <section class="section wrap" style="padding-top:44px;max-width:860px;">
+    <div class="section-head">
+      <h1 style="font-size:32px;line-height:1.25;margin-bottom:14px;">Roof pitch calculator</h1>
+      <p style="font-size:17px;color:var(--muted);">Enter the rise and run you measured and get the pitch as x/12, the angle in degrees, the slope percentage, the pitch multiplier used for roof area, and the rafter length.</p>
+    </div>
+
+    <div style="margin-top:26px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;">
+        <label style="font-size:14px;font-weight:600;">Rise (in)
+          <input id="rise" type="number" value="8" min="0.1" step="0.25" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+        <label style="font-size:14px;font-weight:600;">Run (in)
+          <input id="run" type="number" value="12" min="1" step="0.5" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+        <label style="font-size:14px;font-weight:600;">Half-span / horizontal run (ft)
+          <input id="span" type="number" value="14" min="0.5" step="0.5" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+        <label style="font-size:14px;font-weight:600;">Overhang / eave (ft)
+          <input id="eave" type="number" value="1.5" min="0" step="0.5" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+        <label style="font-size:14px;font-weight:600;">Rafter spacing
+          <select id="spacing" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;">
+            <option value="12">12 in on centre</option>
+            <option value="16" selected>16 in on centre</option>
+            <option value="24">24 in on centre</option>
+          </select>
+        </label>
+        <label style="font-size:14px;font-weight:600;">Roof length (ft)
+          <input id="len" type="number" value="40" min="1" step="1" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:14px 0 0;">Rise and run are the two legs of the slope triangle. Roof pitch is conventionally written as rise per 12 inches of run, so an 8 inch rise over a 12 inch run is 8/12.</p>
+    </div>
+
+    <div id="out" style="margin-top:22px;"></div>
+
+    <h2 style="font-size:22px;margin:34px 0 10px;">Pitch, angle and slope are three ways of saying the same thing</h2>
+    <p style="font-size:15.5px;line-height:1.8;">Roof pitch in the US is expressed as rise over a 12 inch run: 4/12, 6/12, 8/12. Carpenters outside the US usually speak in degrees, and engineers speak in slope percentage. They are all derived from one ratio, so converting is arithmetic rather than judgement: the angle is the arctangent of rise divided by run, and the slope percentage is rise divided by run times 100.</p>
+    <p style="font-size:15.5px;line-height:1.8;margin-top:12px;">Two pitches that look similar on a roof can be far apart in the table. A 6/12 roof sits at 26.6 degrees; a 12/12 roof is 45 degrees. That difference changes how the roof is walked, how much staging it needs, and how much material the same footprint consumes.</p>
+
+    <h2 style="font-size:22px;margin:34px 0 10px;">The full conversion table</h2>
+    <table style="width:100%;border-collapse:collapse;font-size:15px;margin:14px 0 6px;">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">Pitch</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">Angle</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">Slope %</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">Multiplier</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">How it is walked</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">2/12</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">9.5°</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">16.7%</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.014</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">Flat enough to walk anywhere</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">4/12</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">18.4°</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">33.3%</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.054</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">Walkable, standard minimum for shingles</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">6/12</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">26.6°</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">50.0%</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.118</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">Walkable with care, most common residential</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">8/12</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">33.7°</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">66.7%</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.202</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">Steep — staging or roof jacks</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">10/12</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">39.8°</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">83.3%</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.302</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">Steep — harness and roof jacks</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">12/12</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">45.0°</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">100.0%</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.414</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">Very steep, specialist work</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">The multiplier — the secant of the pitch angle — converts footprint area to actual roof area. It is always greater than 1 because a sloped surface covers more than its flat projection.</p>
+
+    <h2 style="font-size:22px;margin:34px 0 10px;">Measuring pitch without getting on the roof</h2>
+    <ul style="font-size:15.5px;line-height:1.9;padding-left:22px;">
+      <li><strong>From inside the attic:</strong> hold a level against a rafter, mark 12 inches along the level, then measure vertically from that mark back up to the rafter. That vertical distance in inches is the pitch — 6 inches is a 6/12 roof.</li>
+      <li><strong>From the gable end:</strong> measure horizontal and vertical distances between two points on the rake edge and divide by the horizontal distance to get the rise per unit run.</li>
+      <li><strong>From the ground with a level and a straight edge:</strong> hold a 12 inch level on the fascia line and measure the gap at one end — the gap in inches is close to the pitch on many roofs, though it is an approximation.</li>
+      <li><strong>From a square:</strong> the same 12 inch trick works on any exposed rafter tail, which is the quickest read on most houses.</li>
+    </ul>
+
+    <h2 style="font-size:22px;margin:34px 0 10px;">Why the pitch matters beyond the angle itself</h2>
+    <p style="font-size:15.5px;line-height:1.8;">Pitch decides more than geometry. Below 4/12 most shingle manufacturers require a double underlayment, and below 2/12 shingles are not an approved covering at all — the roof needs a membrane or standing seam. Above 8/12 the labour rate for installation climbs because every bundle has to be staged, and above 10/12 most crews expect roof jacks and harnesses. On the quote, those are separate line items, not a percentage inside the square price.</p>
+    <p style="font-size:15.5px;line-height:1.8;margin-top:12px;">The multiplier is what links pitch to material takeoff. A 40 by 28 foot footprint is 1,120 square feet flat, but at 8/12 it becomes about 1,346 square feet of roof — one and a half extra squares that would be missed if the pitch were ignored. The <a href="/roofing-calculator/" style="color:var(--blue);font-weight:600;">roofing calculator</a> carries that conversion through to bundles and underlayment.</p>
+
+    <div style="margin-top:30px;padding:18px 22px;background:var(--soft);border-radius:12px;">
+      <p style="font-size:14px;line-height:1.7;margin:0;color:var(--muted);">Pitch multipliers are the standard geometric values (secant of the pitch angle), and the walkability notes reflect common residential practice, not code. Always confirm minimum slope requirements against the roofing manufacturer's installation instructions and your local code. See our <a href="/editorial-standards/" style="color:var(--blue);">editorial standards</a>.</p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      function val(id, dflt) {
+        var el = document.getElementById(id);
+        if (!el) return dflt;
+        var v = parseFloat(el.value);
+        return isNaN(v) ? dflt : v;
+      }
+      function fmt(n, d) { return n.toFixed(d === undefined ? 1 : d); }
+
+      function calc() {
+        var rise = Math.max(val('rise', 8), 0.01);
+        var run = Math.max(val('run', 12), 0.01);
+        var span = Math.max(val('span', 14), 0);
+        var eave = Math.max(val('eave', 1.5), 0);
+        var spacing = Math.max(val('spacing', 16), 6);
+        var len = Math.max(val('len', 40), 0);
+
+        var ratio = rise / run;
+        var pitchPer12 = ratio * 12;
+        var angleDeg = Math.atan(ratio) * 180 / Math.PI;
+        var slopePct = ratio * 100;
+        var multiplier = Math.sqrt(1 + ratio * ratio);
+
+        // 椽子：水平投影 = 半跨 + 挑檐，斜长 = 水平 × multiplier
+        var rafterRun = span + eave;
+        var rafterLen = rafterRun * multiplier;
+        var rafterCount = len > 0 ? Math.ceil(len * 12 / spacing) + 1 : 0;
+        var totalRafterFt = rafterLen * rafterCount;
+
+        // 屋面积：半跨水平 × 2 × 长度 × multiplier（不含挑檐）
+        var roofArea = span * 2 * len * multiplier;
+
+        var rows = [
+          ['Pitch', fmt(pitchPer12, 1) + '/12'],
+          ['Angle', fmt(angleDeg, 1) + '°'],
+          ['Slope', fmt(slopePct, 1) + '%'],
+          ['Pitch multiplier', fmt(multiplier, 3)],
+          ['Rafter run (half-span + eave)', fmt(rafterRun, 1) + ' ft'],
+          ['Rafter length', fmt(rafterLen, 2) + ' ft'],
+          ['Rafters needed at ' + spacing + ' in o.c.', rafterCount ? rafterCount + ' pieces' : '—'],
+          ['Total rafter linear feet', rafterCount ? fmt(totalRafterFt, 0) + ' ft' : '—'],
+          ['Roof surface area', fmt(roofArea, 0) + ' sq ft (' + fmt(roofArea / 100, 1) + ' squares)']
+        ];
+
+        var html = '<div style="padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);">' +
+          '<h2 style="font-size:18px;margin:0 0 12px;">Your pitch readout</h2>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:14.5px;">';
+        rows.forEach(function (r, i) {
+          var strong = (i === 0 || i === 8) ? 'font-weight:700;border-top:2px solid var(--line);' : 'border-top:1px solid var(--line);';
+          html += '<tr><td style="padding:9px 0;' + strong + '">' + r[0] + '</td><td style="padding:9px 0;text-align:right;' + strong + '">' + r[1] + '</td></tr>';
+        });
+        html += '</table><p style="font-size:13px;color:var(--muted);margin:12px 0 0;">Rafter length is measured along the slope from the outside of the wall to the fascia, before any ridge deduction. Roof area excludes the eave overhang.</p></div>';
+        document.getElementById('out').innerHTML = html;
+      }
+
+      ['rise', 'run', 'span', 'eave', 'spacing', 'len'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); }
+      });
+      calc();
+    })();
+  </script>
+
+  <p style="margin-top:26px;font-size:14.5px;">
+    <a href="/calculators/" style="color:var(--blue);font-weight:600;">← All free contractor calculators</a>
+  </p>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Roof pitch calculator',
+    url: 'https://fieldformtemplates.com/roof-pitch-calculator/',
+    description: 'Free roof pitch calculator — pitch as x/12, angle in degrees, slope percentage, multiplier and rafter length.',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (browser-based)',
+    browserRequirements: 'Requires JavaScript',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    isAccessibleForFree: true,
+    publisher: { '@type': 'Organization', name: 'FieldForm Templates', url: 'https://fieldformtemplates.com/' },
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Free templates', item: 'https://fieldformtemplates.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Calculators', item: 'https://fieldformtemplates.com/calculators/' },
+      { '@type': 'ListItem', position: 3, name: 'Roof pitch calculator', item: 'https://fieldformtemplates.com/roof-pitch-calculator/' },
+    ],
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'What roof pitch is 30 degrees?',
+        acceptedAnswer: { '@type': 'Answer', text: 'A 30 degree roof is about 6.9/12 — just under a 7/12 pitch. The conversion is rise over run equals the tangent of the angle, so tan(30 degrees) is 0.577, times 12 gives 6.9. Most carpenters would call that a 7/12 roof.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do I measure roof pitch without climbing on the roof?',
+        acceptedAnswer: { '@type': 'Answer', text: 'From inside the attic, hold a level against a rafter, mark 12 inches along the level, then measure vertically from that mark up to the underside of the rafter. That vertical measurement in inches is the pitch. The same trick works on an exposed rafter tail from a ladder, which is the safest ground-level read.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the pitch multiplier and why does it matter?',
+        acceptedAnswer: { '@type': 'Answer', text: 'The multiplier is the secant of the pitch angle — a number greater than 1 that converts footprint area into actual roof surface area. It matters because material is bought for the sloped surface, not the flat footprint. At 4/12 the multiplier is 1.054, at 8/12 it is 1.202 and at 12/12 it is 1.414, so a 1,000 square foot footprint can become 1,414 square feet of roof.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'How do I calculate rafter length from pitch?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Take the horizontal run from the outside of the wall to the ridge, add the eave overhang, then multiply by the pitch multiplier. For a 14 foot half-span with a 1.5 foot eave at 8/12, the run is 15.5 feet and the multiplier is 1.202, giving a rafter length of about 18.6 feet before any ridge board deduction.' },
+      },
+    ],
+  })} />
+</BaseLayout>

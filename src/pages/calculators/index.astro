@@ -2,8 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://fieldformtemplates.com';
-const title = 'Free Contractor Calculators — 8 Trade Cost Tools';
-const description = 'Eight free calculators for trade contractors: invoice, welding, drywall, tile, deck, roofing, paint and concrete. Quantities and cost, no signup.';
+const title = 'Free Contractor Calculators — 10 Trade Cost Tools';
+const description = 'Ten free calculators for trade contractors: invoice, welding, drywall, tile, deck, roofing, paint, concrete, roof pitch and board feet. Quantities and cost, no signup.';
 const canonical = `${siteUrl}/calculators/`;
 
 const calcs = [
@@ -55,6 +55,18 @@ const calcs = [
     blurb: 'Cubic yards, 80 lb bags, gravel base and rebar — plus whether ready-mix or bagged is cheaper.',
     use: 'Pouring a slab or footings',
   },
+  {
+    href: '/roof-pitch-calculator/',
+    name: 'Roof pitch calculator',
+    blurb: 'Rise and run in, pitch as x/12, angle, slope percentage, multiplier and rafter length out.',
+    use: 'Reading a roof and cutting rafters',
+  },
+  {
+    href: '/board-foot-calculator/',
+    name: 'Board foot calculator',
+    blurb: 'Board feet per piece and per order from actual dimensions, with cubic feet and cost at a given price per board foot.',
+    use: 'Ordering hardwood or milled lumber',
+  },
 ];
 ---
 
@@ -62,7 +74,7 @@ const calcs = [
   <section class="section wrap" style="padding-top:44px;max-width:900px;">
     <div class="section-head">
       <h1 style="font-size:32px;line-height:1.25;margin-bottom:14px;">Free calculators for trade contractors</h1>
-      <p style="font-size:17px;color:var(--muted);">Eight tools that do the arithmetic the estimate depends on — material quantities, labour hours, and the cost lines that are usually missing from a per-square-foot price. All free and browser-based, no signup.</p>
+      <p style="font-size:17px;color:var(--muted);">Ten tools that do the arithmetic the estimate depends on — material quantities, labour hours, and the cost lines that are usually missing from a per-square-foot price. All free and browser-based, no signup.</p>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:26px;">
@@ -91,7 +103,7 @@ const calcs = [
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'Free calculators for trade contractors',
-    description: 'Eight free calculators for invoice totals, welding estimates, drywall, tile, deck, roofing, paint and concrete quantities.',
+    description: 'Ten free calculators for invoice totals, welding estimates, drywall, tile, deck, roofing, paint, concrete, roof pitch and board feet.',
     hasPart: calcs.map((c) => ({
       '@type': 'WebApplication',
       name: c.name,

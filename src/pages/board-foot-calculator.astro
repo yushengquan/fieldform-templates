@@ -1,0 +1,222 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://fieldformtemplates.com';
+const title = 'Board Foot Calculator — Lumber Quantity and Cost';
+const description = 'Free board foot calculator: enter thickness, width and length to get board feet, cubic feet and cost per piece or per project. Includes a nominal versus actual lumber table.';
+const canonical = `${siteUrl}/board-foot-calculator/`;
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <section class="section wrap" style="padding-top:44px;max-width:860px;">
+    <div class="section-head">
+      <h1 style="font-size:32px;line-height:1.25;margin-bottom:14px;">Board foot calculator</h1>
+      <p style="font-size:17px;color:var(--muted);">Board feet is how hardwood and milled lumber are sold. Enter the dimensions of one piece to get board feet per piece, board feet for the whole order, cubic feet and cost.</p>
+    </div>
+
+    <div style="margin-top:26px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;">
+        <label style="font-size:14px;font-weight:600;">Preset size
+          <select id="preset" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;">
+            <option value="custom">Custom — enter dimensions</option>
+            <option value="1x4|0.75|3.5">1×4 (nominal)</option>
+            <option value="1x6|0.75|5.5">1×6 (nominal)</option>
+            <option value="2x4|1.5|3.5">2×4 (nominal)</option>
+            <option value="2x6|1.5|5.5">2×6 (nominal)</option>
+            <option value="2x8|1.5|7.25">2×8 (nominal)</option>
+            <option value="2x10|1.5|9.25">2×10 (nominal)</option>
+            <option value="2x12|1.5|11.25">2×12 (nominal)</option>
+            <option value="4x4|3.5|3.5">4×4 (nominal)</option>
+            <option value="6x6|5.5|5.5">6×6 (nominal)</option>
+            <option value="4/4 rough|1|4">4/4 rough hardwood (1 in thick)</option>
+            <option value="8/4 rough|2|6">8/4 rough hardwood (2 in thick)</option>
+          </select>
+        </label>
+        <label style="font-size:14px;font-weight:600;">Thickness (in)
+          <input id="thick" type="number" value="1.5" min="0.1" step="0.05" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+        <label style="font-size:14px;font-weight:600;">Width (in)
+          <input id="width" type="number" value="3.5" min="0.25" step="0.05" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+        <label style="font-size:14px;font-weight:600;">Length (ft)
+          <input id="length" type="number" value="8" min="0.25" step="0.5" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+        <label style="font-size:14px;font-weight:600;">Quantity (pieces)
+          <input id="qty" type="number" value="1" min="1" step="1" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+        <label style="font-size:14px;font-weight:600;">Price per board foot ($)
+          <input id="price" type="number" value="6" min="0" step="0.25" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font-size:15px;" />
+        </label>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:14px 0 0;">Use the actual dressed dimensions, not the nominal name. A 2×4 is 1.5 inches by 3.5 inches — that difference is the single most common source of a short order.</p>
+    </div>
+
+    <div id="out" style="margin-top:22px;"></div>
+
+    <h2 style="font-size:22px;margin:34px 0 10px;">What a board foot actually is</h2>
+    <p style="font-size:15.5px;line-height:1.8;">A board foot is 144 cubic inches of wood: one inch thick, twelve inches wide and twelve inches long. The formula follows from that definition — thickness in inches times width in inches times length in inches, divided by 144. Since lumber is normally sold by the foot rather than the inch, the convenient version divides by 12 instead: thickness times width times length in feet, divided by 12.</p>
+    <p style="font-size:15.5px;line-height:1.8;margin-top:12px;">Board feet is a volume measure, which is why it exists: hardwood comes in random widths and lengths and cannot be ordered by the piece. Softwood dimensional lumber is usually sold by the piece at a linear-foot price, so board feet matters more when you are buying rough-sawn stock, comparing species, or checking whether a quote is reasonable.</p>
+
+    <h2 style="font-size:22px;margin:34px 0 10px;">Nominal versus actual, side by side</h2>
+    <p style="font-size:15.5px;line-height:1.8;">Every dimension in the table below is the dressed size that actually arrives on the truck. Using the nominal name in the formula inflates board feet by 30 to 50 percent, which is why orders come up short.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:15px;margin:14px 0 6px;">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">Nominal</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">Actual (in)</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">Board ft per 8 ft</th>
+          <th style="text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);">Board ft per 12 ft</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1×4</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">0.75 × 3.5</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.75</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">2.63</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1×6</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">0.75 × 5.5</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">2.75</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">4.13</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">2×4</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.5 × 3.5</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">3.50</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">5.25</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">2×6</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.5 × 5.5</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">5.50</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">8.25</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">2×8</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.5 × 7.25</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">7.25</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">10.88</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">2×10</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.5 × 9.25</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">9.25</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">13.88</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">2×12</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">1.5 × 11.25</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">11.25</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">16.88</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">4×4</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">3.5 × 3.5</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">8.17</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">12.25</td></tr>
+        <tr><td style="padding:9px 12px;border-bottom:1px solid var(--line);">6×6</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">5.5 × 5.5</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">20.17</td><td style="padding:9px 12px;border-bottom:1px solid var(--line);">30.25</td></tr>
+      </tbody>
+    </table>
+
+    <h2 style="font-size:22px;margin:34px 0 10px;">A worked example: ordering 60 board feet of 2×6</h2>
+    <p style="font-size:15.5px;line-height:1.8;">The job needs 60 board feet of 2×6 for a bench and two shelf units, and the mill sells 8 foot lengths at $6.00 per board foot. One 8 foot 2×6 is 1.5 × 5.5 × 8 divided by 12, which is 5.5 board feet. Sixty divided by 5.5 is 10.9, so eleven pieces — 60.5 board feet — covers the job, at $363 before tax and waste.</p>
+    <p style="font-size:15.5px;line-height:1.8;margin-top:12px;">If the same order had been priced off the nominal 2×6 (2 × 6 × 8 divided by 12, or 8 board feet per piece), the estimate would have been 60 ÷ 8 = 7.5 pieces. Ordering eight pieces instead of eleven leaves the job roughly 16 board feet short — about three pieces — which is exactly the shortfall that surprises people on hardwood orders.</p>
+
+    <h2 style="font-size:22px;margin:34px 0 10px;">Hardwood, softwood and what the price means</h2>
+    <ul style="font-size:15.5px;line-height:1.9;padding-left:22px;">
+      <li><strong>Hardwood is quoted per board foot</strong> in random widths and lengths, often in 4/4, 6/4 and 8/4 thicknesses where 4/4 means one inch rough.</li>
+      <li><strong>Softwood dimensional lumber</strong> is normally quoted per linear foot or per piece, so board feet is a check on value rather than the purchase unit.</li>
+      <li><strong>Rough-sawn versus dressed</strong> changes the board feet you actually receive. Surfacing removes about 1/8 inch from each face and edge, so a 4/4 board dresses to roughly 3/4 inch.</li>
+      <li><strong>Waste allowance</strong> is separate from board feet. Add 15 to 25 percent for hardwood where defects, snipe and grain matching force you to cut around material.</li>
+    </ul>
+    <p style="font-size:15.5px;line-height:1.8;margin-top:12px;">Once the takeoff is settled, the material cost belongs on a quote the same way it does for any trade: as its own line, with waste and finish separately, not folded into a single lump. The <a href="/templates/welder-estimate-template/" style="color:var(--blue);font-weight:600;">welding and fabrication estimate template</a> is laid out for material-plus-labour work, and the <a href="/calculators/" style="color:var(--blue);font-weight:600;">other calculators</a> cover the site-work quantities that usually sit next to a lumber order.</p>
+
+    <div style="margin-top:30px;padding:18px 22px;background:var(--soft);border-radius:12px;">
+      <p style="font-size:14px;line-height:1.7;margin:0;color:var(--muted);">Board foot is a volume measure of the wood before surfacing adjustments. Actual dressed dimensions vary slightly by mill and species, and hardwood is often sold on a rough or nominal basis — confirm the basis with your supplier before ordering. See our <a href="/editorial-standards/" style="color:var(--blue);">editorial standards</a>.</p>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var presetEl = document.getElementById('preset');
+      var thickEl = document.getElementById('thick');
+      var widthEl = document.getElementById('width');
+
+      function val(id, dflt) {
+        var el = document.getElementById(id);
+        if (!el) return dflt;
+        var v = parseFloat(el.value);
+        return isNaN(v) ? dflt : v;
+      }
+      function fmt(n, d) { return n.toFixed(d === undefined ? 2 : d); }
+      function money(n) { return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+      function calc() {
+        var t = Math.max(val('thick', 1.5), 0.01);
+        var w = Math.max(val('width', 3.5), 0.01);
+        var L = Math.max(val('length', 8), 0.01);
+        var qty = Math.max(val('qty', 1), 1);
+        var price = Math.max(val('price', 0), 0);
+
+        var bfEach = (t * w * L) / 12;
+        var bfTotal = bfEach * qty;
+        var cubicFt = (t * w * (L * 12)) / 1728;
+        var cost = bfTotal * price;
+        var weight = cubicFt * 35 * qty; // 软木平均密度约 35 lb/ft³
+
+        var rows = [
+          ['Board feet per piece', fmt(bfEach) + ' bf'],
+          ['Board feet, ' + qty + ' piece(s)', fmt(bfTotal) + ' bf'],
+          ['Cubic feet per piece', fmt(cubicFt, 3) + ' ft³'],
+          ['Cost per piece', price > 0 ? money(bfEach * price) : '—'],
+          ['Total cost at ' + money(price) + '/bf', price > 0 ? money(cost) : '—'],
+          ['Approximate weight (softwood)', fmt(weight, 0) + ' lb']
+        ];
+
+        var html = '<div style="padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:var(--surface);">' +
+          '<h2 style="font-size:18px;margin:0 0 12px;">Your board foot takeoff</h2>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:14.5px;">';
+        rows.forEach(function (r, i) {
+          var strong = (i === 1 || i === 4) ? 'font-weight:700;border-top:2px solid var(--line);' : 'border-top:1px solid var(--line);';
+          html += '<tr><td style="padding:9px 0;' + strong + '">' + r[0] + '</td><td style="padding:9px 0;text-align:right;' + strong + '">' + r[1] + '</td></tr>';
+        });
+        html += '</table><p style="font-size:13px;color:var(--muted);margin:12px 0 0;">Formula: thickness × width × length in feet ÷ 12. Weight assumes roughly 35 lb per cubic foot for softwood; hardwood runs 40 to 55.</p></div>';
+        document.getElementById('out').innerHTML = html;
+      }
+
+      if (presetEl) {
+        presetEl.addEventListener('change', function () {
+          var v = presetEl.value;
+          if (v === 'custom') { calc(); return; }
+          var parts = v.split('|');
+          if (parts.length === 3) {
+            thickEl.value = parts[1];
+            widthEl.value = parts[2];
+            calc();
+          }
+        });
+      }
+      ['thick', 'width', 'length', 'qty', 'price'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) { el.addEventListener('input', calc); el.addEventListener('change', calc); }
+      });
+      calc();
+    })();
+  </script>
+
+  <p style="margin-top:26px;font-size:14.5px;">
+    <a href="/calculators/" style="color:var(--blue);font-weight:600;">← All free contractor calculators</a>
+  </p>
+
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Board foot calculator',
+    url: 'https://fieldformtemplates.com/board-foot-calculator/',
+    description: 'Free board foot calculator — board feet per piece and per order, cubic feet and cost from thickness, width and length.',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any (browser-based)',
+    browserRequirements: 'Requires JavaScript',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    isAccessibleForFree: true,
+    publisher: { '@type': 'Organization', name: 'FieldForm Templates', url: 'https://fieldformtemplates.com/' },
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Free templates', item: 'https://fieldformtemplates.com/' },
+      { '@type': 'ListItem', position: 2, name: 'Calculators', item: 'https://fieldformtemplates.com/calculators/' },
+      { '@type': 'ListItem', position: 3, name: 'Board foot calculator', item: 'https://fieldformtemplates.com/board-foot-calculator/' },
+    ],
+  })} />
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'How many board feet are in a 2x4x8?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Using the actual dressed dimensions of a 2x4 — 1.5 inches by 3.5 inches — an 8 foot piece is 3.5 board feet. If you use the nominal 2 by 4 instead you get 5.33 board feet, which overstates the order by about 52 percent.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Is a board foot the same as a linear foot?',
+        acceptedAnswer: { '@type': 'Answer', text: 'No. A linear foot measures length only, while a board foot measures volume — 144 cubic inches, or one inch thick by twelve inches wide by twelve inches long. Two boards can be the same length in linear feet and very different in board feet depending on their thickness and width.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Should I use nominal or actual dimensions for board feet?',
+        acceptedAnswer: { '@type': 'Answer', text: 'For the wood you actually receive, use actual dressed dimensions. Softwood dimensional lumber is sold under nominal names but dresses smaller, while hardwood is often sold on a rough or nominal basis — so the correct basis depends on the supplier. Confirm which basis the quote uses, because it moves the total by 30 to 50 percent.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'What is the formula for board feet?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Thickness in inches times width in inches times length in inches, divided by 144. With length in feet instead, it is thickness times width times length divided by 12. Both give the same answer because a board foot is 144 cubic inches.' },
+      },
+    ],
+  })} />
+</BaseLayout>
